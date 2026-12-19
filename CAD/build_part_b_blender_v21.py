@@ -53,12 +53,10 @@ OUT = os.environ.get("PARTB_OUT", ROOT)
 # Monitor (Monitor_Dimensions_and_Ports.md, portrait, chin bezel left, front view; 311 x 220 x 13.6 measured)
 import bezel_spec as bs  # noqa: E402
 from bezel_spec import BEVEL_FACE, BEVEL_IN, FX0, FX1, FY0, FY1, MICRO, OPENING, SEAM_Y, grow  # noqa: E402
+from monitor_spec import FIT_X, FIT_Y, HUMP_X1, LEDGE, MON_H, MON_THICK, MON_THIN, MON_W  # noqa: E402  (one source)
 from monitor_spec import FIT_Z as FIT_Z_NOMINAL  # noqa: E402
-from monitor_spec import LEDGE, MON_H, MON_THICK, MON_THIN, MON_W  # noqa: E402  (one source: CAD/monitor_spec.py)
 
 H = bs.FRAME_H  # frame height, 18.6 (v20: 18.0)
-FIT_X = 0.5  # per side, along the two long sliding channels
-FIT_Y = 0.3  # per end (monitor does not slide on these faces)
 FIT_Z = float(os.environ.get("PARTB_FIT_Z", FIT_Z_NOMINAL))  # glass-to-lip channel play
 LIP_T = 2.0  # thin-side lip thickness
 Z_THIN_LIP = LEDGE + MON_THIN + FIT_Z  # 10.0: a 7.0 mm slot, the gauge's 3-notch piece
@@ -170,10 +168,13 @@ apply_bool(
     "Detent_Flex_Slot",
 )
 
-# Port & control bays
+# Port & control bays. The top bay runs to the hump's end (v21.7 and before: X 65, whose end wall the owner saw over
+# half of USB-C 2, 53.0..61.4, from 23 degrees off straight-on): USB-C 2 is seen whole from 34 degrees and Slot 4
+# (67.5..72.5) is open too. CAD/check_part_b_fit.py judges both USB-C sockets on the mesh.
+TOP_BAY = (14.0, HUMP_X1)
 apply_bool(
     part_b,
-    bm_rounded_prism(14.0, 65.0, MON_H, FY1 + 0.6, 6.0, H + 0.5, r=0.0),
+    bm_rounded_prism(*TOP_BAY, MON_H, FY1 + 0.6, 6.0, H + 0.5, r=0.0),
     "DIFFERENCE",
     "TopLeft_USBC_Bay",
 )
@@ -210,7 +211,7 @@ for idx, gy in enumerate(groove_ys):
     )
 XC = (FX0 + FX1) / 2
 for face, (ya, yb), keep_out in (
-    ("T", (FY1 - GROOVE_D, FY1 + 0.5), (12.0, 67.0)),
+    ("T", (FY1 - GROOVE_D, FY1 + 0.5), (TOP_BAY[0] - 2.0, TOP_BAY[1] + 2.0)),
     ("B", (FY0 - 0.5, FY0 + GROOVE_D), (10.0, 75.0)),
 ):
     for k in range(-12, 13):

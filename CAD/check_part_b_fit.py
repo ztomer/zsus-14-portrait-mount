@@ -11,8 +11,20 @@ import trimesh
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bezel_spec import BOLTS, FX1, SEAM_Y, TIP_END, WALL_L, WALL_U  # noqa: E402
-from monitor_spec import HUMP_X1, LEDGE, MON_H, MON_THICK, MON_THIN, MON_W, STEP_X1  # noqa: E402
+from bezel_spec import BOLTS, FX1, FY1, SEAM_Y, TIP_END, WALL_L, WALL_U  # noqa: E402
+from monitor_spec import (  # noqa: E402
+    FIT_X,
+    HUMP_X1,
+    LEDGE,
+    MON_H,
+    MON_THICK,
+    MON_THIN,
+    MON_W,
+    PORT_Z,
+    SOCKET_T,
+    STEP_X1,
+    TOP_PORTS,
+)
 
 ZSUS_SPEC_THICK = 14.0  # the hump at the ZSUS spec's maximum thickness must still slide in
 
@@ -36,7 +48,7 @@ def monitor(thick):
     body = m3.Manifold.extrude(m3.CrossSection([pts]), MON_H).rotate((90, 0, 0)).translate((0, MON_H, 0))
     plan = (
         m3.CrossSection.square((MON_W - 12.0, MON_H - 12.0))
-        .offset(6.0, m3.JoinType.Round, circular_segments=48)
+        .offset(6.0, m3.JoinType.Round, quality=48)
         .translate((6.0 - MON_W, 6.0))
     )
     return body ^ m3.Manifold.extrude(plan, 40.0)
@@ -72,6 +84,26 @@ for x_mon, z_back, side in (
         print(f"{'OK  ' if hit else 'FAIL'} {nm} {side} over the monitor back at y={y:.0f}")
         if not hit:
             fails.append(f"{nm} {side}")
+
+
+# The top bay leaves both USB-C sockets open (ZSUS.USBPORT). A plug's overmould at the USB-C maximum, 12.35 x 6.5 mm,
+# goes in straight with the monitor slid FIT_X either way; and the socket's face is seen whole from VIEW_DEG off
+# straight-on along the edge, from either end. The owner's photo of the v21 Upper (2026-11-21) was taken about 23
+# degrees off straight-on from the +X end and saw the bay's end wall (then at X 65) over half of USB-C 2; this check
+# failed on that part.
+PLUG_W, PLUG_T, VIEW_DEG = 12.35, 6.5, 25.0
+y0, y1 = MON_H + 0.05, FY1 + 1.0  # from the socket's face out past the bezel's top
+lean = np.tan(np.radians(VIEW_DEG)) * (y1 - y0)
+for name in ("USB-C 1", "USB-C 2"):
+    px0, px1 = TOP_PORTS[name]
+    for slide in (-FIT_X, FIT_X):
+        xc = (px0 + px1) / 2 + slide
+        plug = m3.Manifold.cube((PLUG_W, y1 - y0, PLUG_T)).translate((-xc - PLUG_W / 2, y0, PORT_Z - PLUG_T / 2))
+        report(f"{name} plug overmould (monitor {slide:+.1f} mm)", (up ^ plug).volume())
+    for way, sign in (("from the +X end", 1), ("from the HDMI end", -1)):
+        face = [(x, z) for x in (px0 - FIT_X, px1 + FIT_X) for z in (PORT_Z - SOCKET_T / 2, PORT_Z + SOCKET_T / 2)]
+        pts = [(-x, y0, z) for x, z in face] + [(-(x + sign * lean), y1, z) for x, z in face]
+        report(f"{name} seen {VIEW_DEG:.0f} deg {way}", (up ^ m3.Manifold.hull_points(pts)).volume())
 
 
 # seam bolts: per side an M3 bolt along y across the seam, modelled in place (print frame x = -X), tightened: its

@@ -118,7 +118,7 @@ def _manifold_to_trimesh(man):
 
 
 def revolve(profile_rz):
-    return m3.Manifold.revolve(m3.CrossSection([profile_rz]), circular_segments=SEG)
+    return m3.Manifold.revolve(m3.CrossSection([profile_rz]), quality=SEG)
 
 
 def thread_solid(z0, z1):
@@ -206,7 +206,7 @@ def socket_on(base, cx, cy, bz):
 
 
 def rounded_square(w, r, h):
-    cs = m3.CrossSection.square((w - 2 * r, w - 2 * r), center=True).offset(r, m3.JoinType.Round, circular_segments=48)
+    cs = m3.CrossSection.square((w - 2 * r, w - 2 * r), center=True).offset(r, m3.JoinType.Round, quality=48)
     return m3.Manifold.extrude(cs, h)
 
 

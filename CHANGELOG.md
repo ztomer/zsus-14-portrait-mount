@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The Upper's top bay leaves USB-C 2 open:** the owner's print showed the bay's end wall over half of the second
+  USB-C socket (53.0..61.4 mm), seen about 23 degrees off straight-on from the open end, so a plug had to be angled in.
+  The bay now runs from 14 to 73 mm, where the hump ends, so that socket is seen whole from about 34 degrees and the
+  slot beside it is open too. `CAD/check_part_b_fit.py` judges both USB-C sockets on the Upper's mesh: a plug's
+  overmould at the USB-C maximum (12.35 x 6.5 mm) goes in straight with the monitor slid 0.5 mm either way, and the
+  socket is seen whole from 25 degrees either way along the edge; the v21.7 Upper fails the second. Reprint only the
+  Upper (plate 4); the Lower is unchanged. The fit check runs on manifold3d 4.0 again (its `circular_segments`
+  argument is now `quality`).
+
 ## v21.7.1 (2026-11-20)
 
 - **The open-air hop cap was flaky; it is 400, not 330.** Slicing the same v21.7.0 project repeatedly, plate 4 (the

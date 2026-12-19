@@ -1,5 +1,5 @@
 {
- "bambu_studio": "02.09.01.70",
+ "bambu_studio": "02.09.02.65",
  "exit_code": 0,
  "plates": [
   {
@@ -15,7 +15,7 @@
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 23661.8,
+    "total_mm": 23661.3,
     "longest_mm": 101.6,
     "spans": 1126,
     "layers": 184
@@ -58,16 +58,16 @@
   {
    "plate": 4,
    "name": "4 Part B upper bezel",
-   "hours": 2.39,
-   "grams": 72.67,
+   "hours": 2.38,
+   "grams": 72.12,
    "objects": [
     "Part_B_Upper"
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 25790.2,
+    "total_mm": 26490.8,
     "longest_mm": 262.2,
-    "spans": 271,
+    "spans": 273,
     "layers": 126
    }
   },

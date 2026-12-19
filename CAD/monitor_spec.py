@@ -22,6 +22,14 @@ MON_THIN = 6.5
 HUMP_X1, STEP_X1 = 73.0, 76.0  # the hump ends, and the step down to the flat panel ends
 LEDGE = 3.0  # the bezel's front ledge the glass rests on
 FIT_Z = 0.5  # glass-to-lip channel play (CAD/build_part_b_blender_v21.py lets PARTB_FIT_Z override it)
+FIT_X = 0.5  # pocket play per side, along the two long sliding channels: the monitor can sit this far either way
+FIT_Y = 0.3  # pocket play per end (the monitor does not slide on these faces)
+
+# The top edge's sockets (Monitor_Dimensions_and_Ports.md section 2), front-view X spans. The owner's photo of the
+# printed v21 Upper (2026-11-21) agrees with the spans (HDMI to USB-C 2 read 34.8 mm, the sheet 35.3) and puts the
+# USB-C sockets' 3.4 mm faces on the hump's mid-depth (8.1..11.5 mm against 9.8).
+TOP_PORTS = {"HDMI": (16.5, 27.3), "USB-C 1": (35.8, 44.2), "USB-C 2": (53.0, 61.4), "Slot 4": (67.5, 72.5)}
+PORT_Z, SOCKET_T = LEDGE + MON_THICK / 2, 3.4
 
 # The lit image (X0, X1, Y0, Y1), the monitor centred in the bezel's pocket. The spec sheet put it at X 19.3..216.5,
 # Y 8.5..304.4, and the v21.1 bezel left 2.0 mm of black glass round it on that basis. The owner's photo of that
