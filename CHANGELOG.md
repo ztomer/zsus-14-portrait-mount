@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **The README is written for the person who builds it:** what to buy, the fit test, printing, the mount, assembly, hanging it
+  on the arm, and what to do when something does not fit. Files, settings, checks, allowances and styling moved to
+  `docs/DESIGN.md`. New pictures show the nut and bolt in place on both sides.
+- **The PDF guide is built from the README** (`CAD/build_pdf_v21.py`), so the two cannot say different things.
+- **The style is called Powder** in the README, the design notes and the CAD files; it was "Snow White".
+
 ## v21.8.0 (2026-12-22)
 
 - **The chin emblem is locked by a ring, not by snap arms** (`CAD/emblem_lock.py`). The arms' barbs caught 0.35 mm of

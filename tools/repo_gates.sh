@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The checks only this repo has: the bezel's fit, the emblem lock, the emblems' faces, and what the slicer makes of the
-# main print file. Each proves itself on parts broken on purpose in the same run. Run by tools/gate.sh --full.
+# The checks only this repo has: the bezel's fit, the emblem lock, the emblems' faces, what the slicer makes of the
+# main print file, and that the PDF guide is the README's. Each proves itself on parts broken on purpose in the same run. Run by tools/gate.sh --full.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 command -v uv >/dev/null || { echo "x uv is missing: the CAD checks need it for their Python packages" >&2; exit 1; }
@@ -13,3 +13,5 @@ for check in check_part_b_fit check_lock check_faces check_prints; do
   out=$("${PY[@]}" "CAD/$check.py") || { echo "$out"; echo "x CAD/$check.py failed" >&2; exit 1; }
   echo "${out##*$'\n'}"
 done
+echo "-> CAD/build_pdf_v21.py --check"
+uv run --quiet --no-project --python 3.14 --with pymupdf --with markdown python -I CAD/build_pdf_v21.py --check

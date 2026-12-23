@@ -1,8 +1,8 @@
 """
-ZSUS 14" Portrait Apple "Snow White" Open-Back Bezel (v21) -- headless Blender generator.
+ZSUS 14" Portrait "Powder" Open-Back Bezel (v21) -- headless Blender generator.
 
 Run:  blender -b --factory-startup -P CAD/build_part_b_blender_v21.py
-Writes STLs/Part_B_{Upper,Lower,Badge,LED,FitGauge}.stl and CAD/Part_B_SnowWhite_Bezel_v21.blend.
+Writes STLs/Part_B_{Upper,Lower,Badge,LED,FitGauge}.stl and CAD/Part_B_Powder_Bezel_v21.blend.
 
 v21 changes against v20 (all measured on the v20 STLs):
   * Booleans use Blender's MANIFOLD solver and every step is checked: v20's FLOAT solver silently
@@ -67,10 +67,10 @@ XW0, XW1 = -FIT_X, MON_W + FIT_X  # pocket walls
 # reveal on every side (2026-11-19; v21.1: 2.0 mm round the spec sheet's image, 0.8 / 4.4 / 1.7 as printed).
 # Front rim: a 4 mm round in the spirit of the Apple IIc monitor's soft rim. Face-down, the part of a round
 # flatter than 45 deg would droop off the plate, so below its 45-deg point it continues as a 45-deg chamfer
-# (a teardrop round): it reads as a round and prints clean. Snow White's rule is 2 mm front / 3 mm rear.
+# (a teardrop round): it reads as a round and prints clean. Powder's rule is 2 mm front / 3 mm rear.
 FRONT_ROUND = 4.0
-BACK_ROUND = 3.0  # rear perimeter round (Snow White: 3 mm)
-# Snow White lines: 2 mm wide, 10 mm on centre, set back from the front and the back. Equal depth on both sides
+BACK_ROUND = 3.0  # rear perimeter round (Powder: 3 mm)
+# Powder lines: 2 mm wide, 10 mm on centre, set back from the front and the back. Equal depth on both sides
 # (v21 before 2026-11-18: 1.0 left / 1.8 right). The left wall is 4.5 mm with the lap pocket at -2.5, so 1.5 is
 # the deepest that keeps 1.0 mm of wall there. Only the parting-line groove at SEAM_Y runs through.
 GROOVE_W, GROOVE_D, GROOVE_PITCH = 2.0, 1.5, 10.0
@@ -191,7 +191,7 @@ apply_bool(
     "BottomLeft_Control_Bay",
 )
 
-# Snow White lines: long sides (pitch from the parting line), top and bottom faces (pitch from the centre),
+# Powder lines: long sides (pitch from the parting line), top and bottom faces (pitch from the centre),
 # skipping the top USB-C bay and the bottom control bay; plus the front-face parting-line groove.
 half_w = GROOVE_W / 2
 groove_ys = [SEAM_Y + k * GROOVE_PITCH for k in range(-25, 26) if FY0 + 6.0 <= SEAM_Y + k * GROOVE_PITCH <= FY1 - 6.0]
@@ -448,5 +448,5 @@ with open(os.path.join(OUT, "STLs", "Part_B_supports.json"), "w") as fh:  # the 
     json.dump(mirrored, fh, indent=1)
 if OUT == ROOT:
     bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backups
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "CAD", "Part_B_SnowWhite_Bezel_v21.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "CAD", "Part_B_Powder_Bezel_v21.blend"))
 print("GATE all Part B meshes manifold, single-shell, outward-facing")

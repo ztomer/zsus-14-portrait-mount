@@ -4,6 +4,7 @@ pictures always show the parts that print. Placement comes from CAD/chin_spec.py
 checks use), never from numbers typed here.
 
     blender -b --factory-startup --python-exit-code 1 -P CAD/render_views.py
+    VIEWS=bolts_thin,bolts_thick blender ...    only these
 
 Each view is rendered on a light and a dark backdrop; the README shows the one matching the reader's theme.
 The monitor is a stand-in (black glass, grey image area, the 13.6 mm hump), only there to give the bezel context.
@@ -19,11 +20,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "docs", "images")
 sys.path.insert(0, HERE)
-from bezel_spec import BEZEL_CX, FY0, FY1  # noqa: E402
+from bezel_spec import BEZEL_CX, BOLTS, FY0, FY1, SEAM_Y, WALL_L, WALL_U  # noqa: E402
 from chin_spec import CHIN_CY, EMBLEM_CX, LED_CX  # noqa: E402
-from monitor_spec import IMAGE, MON_H, MON_W  # noqa: E402
+from monitor_spec import IMAGE, MON_H, MON_THIN, MON_W  # noqa: E402
 
 PLATINUM = (0.827, 0.812, 0.776, 1)
+ONLY = {v for v in os.environ.get("VIEWS", "").split(",") if v}
 EMBLEM = os.environ.get("EMBLEM", "Cthulhu")
 BACKDROPS = (("light", (0.93, 0.93, 0.93)), ("dark", (0.08, 0.08, 0.09)))
 
@@ -85,6 +87,8 @@ def render(sc, cam, views):
     for bg_name, bg in BACKDROPS:
         sc.world.color = bg
         for name, v in views.items():
+            if ONLY and name not in ONLY:
+                continue
             sc.render.resolution_x, sc.render.resolution_y = v.get("res", (1000, 750))
             cam.data.type = "ORTHO" if "size" in v else "PERSP"
             if "size" in v:
@@ -134,4 +138,51 @@ render(sc, cam, {"socket": {"loc": (230, -90, 210), "lens": 70, "at": (28, 50, 1
 sc, cam = reset()
 stl("Part_B_Emblem_" + EMBLEM, PLATINUM)
 render(sc, cam, {"tile": {"loc": (40, 55, 75), "lens": 60, "at": (0, 0, 6), "up": (0, 0, 1)}})
+
+
+# ---------------------------------------------------------------- the seam bolts from behind, a nut and a bolt in place
+def rod(r, y0, y1, x, z, colour, sides=48):
+    """A round (or six-sided) bar along Y; the hex stands on a flat, as the nut does in its pocket."""
+    turn = Matrix.Rotation(1.5707963, 4, "X") @ Matrix.Rotation(3.14159265 / sides if sides == 6 else 0, 4, "Z")
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=y1 - y0, vertices=sides)
+    o = bpy.context.object
+    o.color = colour
+    o.matrix_world = Matrix.Translation((x, (y0 + y1) / 2, z)) @ turn
+
+
+BOLT, NUT = (1.0, 0.62, 0.25, 1), (0.45, 0.7, 1.0, 1)
+sc, cam = reset(shadows=False)
+stl("Part_B_Lower", PLATINUM)
+stl("Part_B_Upper", (0.68, 0.67, 0.64, 1))  # a shade darker, so the seam between the halves shows
+for bx, bz, _w in BOLTS.values():
+    head = SEAM_Y - WALL_L  # the head bears on the Lower here, the nut on the Upper at SEAM_Y + WALL_U
+    rod(2.75, head - 3.0, head, -bx, bz, BOLT)
+    rod(1.5, head, head + 12.0, -bx, bz, BOLT)
+    rod(5.5 / 3**0.5, SEAM_Y + WALL_U, SEAM_Y + WALL_U + 2.4, -bx, bz, NUT, sides=6)
+thin, thick = (-BOLTS[s][0] for s in ("thin", "thick"))
+render(
+    sc,
+    cam,
+    {
+        "bolts_thin": {"loc": (thin + 40, SEAM_Y - 45, 110), "lens": 75, "at": (thin, SEAM_Y, 12)},
+        "bolts_thick": {"loc": (thick - 40, SEAM_Y - 45, 115), "lens": 75, "at": (thick, SEAM_Y, 16)},
+    },
+)
+# ---------------------------------------------------------------- where the mount goes: the monitor's back, upright
+STEP0, STEP1, TAPE = 73.0, 76.0, 1.1  # the slope between the thick and the thin part (front-view X); the VHB tape
+sc, cam = reset(shadows=False)
+back, hump, grey = 3.0 + MON_THIN, 16.6, (0.22, 0.22, 0.24, 1)
+box(-MON_W, 0, 0, MON_H, 3.0, back, grey)
+section = [(0.0, back), (0.0, hump), (-STEP0, hump), (-STEP1, back)]  # the thick part with its slope, along y
+verts = [(x, y, z) for y in (0.0, MON_H) for x, z in section]
+mesh = bpy.data.meshes.new("Hump")
+mesh.from_pydata(verts, [], [(0, 1, 2, 3), (7, 6, 5, 4), *((i, i + 4, (i + 1) % 4 + 4, (i + 1) % 4) for i in range(4))])
+thick_part = bpy.data.objects.new("Hump", mesh)
+thick_part.color = (0.3, 0.3, 0.33, 1)
+sc.collection.objects.link(thick_part)
+# the mount's x = 0 edge, the one nearer the socket, stands at the foot of the slope: turned 180 deg about z
+place = Matrix.Translation((-STEP1, MON_H / 2 + 50.0, back + TAPE)) @ Matrix.Rotation(3.14159265, 4, "Z")
+stl("Part_A_Mount", PLATINUM, place)
+at = (-MON_W / 2, MON_H / 2, 10.0)
+render(sc, cam, {"mount_place": {"loc": (at[0] - 150, at[1] - 170, 620), "lens": 58, "at": at, "res": (800, 1000)}})
 print("rendered", sorted(os.listdir(OUT)))

@@ -243,7 +243,7 @@ print(
 )
 if not ok:
     fails.append("gauge thin slots")
-# styling (Snow White pass, 2026-11-18), measured on the assembled bezel, print frame (front view X = -x):
+# styling (Powder pass, 2026-11-18), measured on the assembled bezel, print frame (front view X = -x):
 # equal visible side/top borders (frame face + bevel down to the glass plane), equal groove depth on both
 # sides, grooves set back from the front edge (only the parting-line groove runs through), and the
 # front-face parting line sits inside a deliberate groove.

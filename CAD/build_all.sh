@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PY=(uv run --quiet --no-project --python 3.14 --with manifold3d --with trimesh --with numpy --with scipy
-    --with rtree --with shapely --with networkx --with matplotlib --with pymupdf --with embreex --with pillow --with lxml
+    --with rtree --with shapely --with networkx --with matplotlib --with pymupdf --with markdown --with embreex --with pillow --with lxml
     --with mapbox_earcut --with scikit-image python -I)
 BLENDER=${BLENDER:-blender}
 GOH=${GOH_DIR:-$HOME/Projects/gates_of_heck}  # the CAD layer: mesh, strain and slicer checks
@@ -50,10 +50,11 @@ gcode=$(mktemp -d)
 "${PY[@]}" CAD/draw_prints.py "$gcode" docs/images
 rm -rf "$gcode"
 
-echo "-> Guide figures + PDF"
+echo "-> Section figures"
 "${PY[@]}" CAD/render_sections.py
-"${PY[@]}" CAD/build_pdf_v21.py
 echo "-> README pictures: CAD/render_views.py (Blender), CAD/pack_images.py"
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P CAD/render_views.py >"$log" 2>&1 || { cat "$log"; exit 1; }
 "${PY[@]}" CAD/pack_images.py
+echo "-> PDF guide, from the README and its pictures"
+"${PY[@]}" CAD/build_pdf_v21.py
 echo "ok all deliverables rebuilt and verified"
