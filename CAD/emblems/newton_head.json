@@ -1,0 +1,20 @@
+{
+ "credit": "Isaac Newton statue, Natural History Museum Vienna (NHMW-DOC-00005), scan by Harald Wraunek for NHM Vienna, CC BY-NC, https://sketchfab.com/3d-models/none-97ed0a7ee6e5420d9a4ef1b286285be1",
+ "source": "CAD/third_party/03_Newton_C.obj",
+ "crop": [-4.1, -3.25, 0.04, 0.56, 0.42, 1.05],
+ "scale": 60,
+ "keep": [[-7.79, -9.6], [-7.79, -0.85], [-7.51, 1.41], [-7.17, 3.45], [-6.83, 5.37], [-7.06, 7.64], [-7.62, 9.4], [8.34, 9.4], [7.43, 5.94], [7.26, 4.13], [6.87, 2.09], [6.92, 0.28], [6.64, -1.42], [6.98, -3.68], [6.64, -5.95], [7.09, -9.6]],
+ "curve": "gamma",
+ "top": 1.6,
+ "edge": 0.5,
+ "low": 0.25,
+ "whole": 0.3,
+ "gamma": 0.8,
+ "forms": [[2.6, 0.7, 0.9], [0.8, 2.2, 0.45]],
+ "roll": 0,
+ "at": [-3.74, 0.335, 0.74, -4.0, -0.4],
+ "smooth": 0.1,
+ "pitch": -6,
+ "yaw": 20,
+ "out": "CAD/assets/newton/head_newton"
+}

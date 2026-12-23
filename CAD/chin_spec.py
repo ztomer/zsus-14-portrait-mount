@@ -1,5 +1,5 @@
 """
-The chin's emblem window and the snap-in emblem tile that fills it, in ONE place: the bezel generator
+The chin's emblem window and the emblem tile that fills it, in ONE place: the bezel generator
 (Blender, CAD/build_part_b_blender_v21.py) cuts the window from these numbers and the emblem generator
 (manifold3d, CAD/build_emblem.py) sizes the tile from them, so the two cannot drift apart.
 
@@ -21,8 +21,8 @@ EMBLEM_CX, EMBLEM_CY = OPENING_X0 + 18.4 / 2 + 0.225, CHIN_CY  # window centre (
 EMBLEM_WIN = 18.4  # pocket, square
 EMBLEM_POCKET = 0.8  # pocket depth before the seat
 EMBLEM_HOLE = 16.4  # hole behind the seat, square
-CHIN_PLATE = 3.0  # plate thickness the tile's barbs catch behind (the bezel's LEDGE)
-TILE_DEPTH = 11.1  # emblem tile, face to the back of its bridge (in the bay, which is open to Z = 18.6)
+CHIN_PLATE = 3.0  # plate thickness the locking ring stands on (the bezel's LEDGE)
+TILE_DEPTH = 13.5  # emblem tile, face to the end of its post (in the bay, which is open to Z = 18.6)
 
 # Vertical slit power-light window, lower-right (the IIc monitor's slit), and its plug's rear counterbore
 LED_CX = 2 * BEZEL_CX - EMBLEM_CX  # 205.5

@@ -90,7 +90,7 @@ def build_seam_test(part_b_upper, part_b_lower, H, seam_y, fx1):
 def build_chin_inserts():
     """Part_B_LED: the vertical slit power-light plug (Apple IIc monitor) for chin_spec.LED_SLIT, pressed in
     from the back. A 0.8 mm flange seats in the counterbore, the stem fills the 3 mm plate flush with the face,
-    and two crush ribs hold it. (The emblem tile is CAD/build_emblem.py's, snap-in and removable.)"""
+    and two crush ribs hold it. (The emblem tile is CAD/build_emblem.py's, locked by a ring and removable.)"""
     from chin_spec import LED_SLIT
 
     sw, sh = LED_SLIT[1] - LED_SLIT[0] - 0.2, LED_SLIT[3] - LED_SLIT[2] - 0.2  # 0.1 mm per side

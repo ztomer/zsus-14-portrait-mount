@@ -1,5 +1,5 @@
 """
-Turn part of a 3D model into a bas-relief for the chin emblem's face (CAD/build_emblem.py --relief).
+Turn part of a 3D model into a bas-relief for the chin emblem's face (CAD/build_emblem.py).
 
     python3 CAD/make_relief.py CAD/emblems/cthulhu.json
 
@@ -20,7 +20,7 @@ Two modes (`mode` in the recipe):
 
 Writes into the recipe's `out_dir` (default: next to the source model, so art under a personal-use licence stays in
 its gitignored CAD/third_party/ folder):
-  <stem>_relief.stl   a closed solid in the tile frame (CAD/build_emblem.py), for --relief
+  <stem>_relief.stl   a closed solid in the tile frame (CAD/emblem_lock.py)
   <stem>_relief.png   the height map as an image, for a quick look
 """
 
@@ -37,7 +37,8 @@ from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from build_emblem import CAP, RELIEF_D, RIM  # noqa: E402
+from emblem_face import RELIEF_CAP as CAP  # noqa: E402
+from emblem_face import RELIEF_D, RIM, heightfield  # noqa: E402
 from stl_io import write_stl  # noqa: E402
 
 GRID = 0.06  # tile-side sample pitch (mm): finer than the 0.4 mm nozzle can draw, coarse enough to stay small
@@ -92,29 +93,6 @@ def heights(dep, mask, r, step):
     return np.where(mask, np.clip(h, r["h_edge"], RELIEF_D), H_BG)
 
 
-def heightfield(us, vs, top, bottom):
-    """Closed solid between the surface w = top[j, i] (at u = us[i], v = vs[j]) and the plane w = bottom."""
-    nj, ni = top.shape
-    uu, vv = np.meshgrid(us, vs)
-    verts = np.vstack(
-        [np.c_[uu.ravel(), vv.ravel(), top.ravel()], np.c_[uu.ravel(), vv.ravel(), np.full(top.size, bottom)]]
-    )
-    idx = np.arange(top.size).reshape(nj, ni)
-    a, b, c, d = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
-    n = top.size
-    tris = [np.c_[a, c, b], np.c_[a, d, c], np.c_[a + n, b + n, c + n], np.c_[a + n, c + n, d + n]]
-    for e in (idx[0, :], idx[:, -1], idx[-1, ::-1], idx[::-1, 0]):  # the four walls, walked around the rim
-        p, q = e[:-1], e[1:]
-        tris += [np.c_[p, q, p + n], np.c_[q, q + n, p + n]]
-    tris = np.vstack(tris)
-    man = m3.Manifold(m3.Mesh(vert_properties=verts.astype(np.float32), tri_verts=tris.astype(np.uint32)))
-    if man.status() != m3.Error.NoError or man.volume() <= 0:
-        tris = tris[:, ::-1]
-        man = m3.Manifold(m3.Mesh(vert_properties=verts.astype(np.float32), tri_verts=tris.astype(np.uint32)))
-    assert man.status() == m3.Error.NoError and man.volume() > 0, man.status()
-    return man
-
-
 def onlay_solid(us, vs, ht):
     """The proud relief: the height field (w = -ht, back on the face plane w = 0) cut to the feature's
     silhouette, plus an anchor 0.3 mm into the tile's cap wherever the two overlap (and 0.1 mm past the cap's
@@ -131,7 +109,11 @@ def onlay_solid(us, vs, ht):
     # contours touching at a saddle point made a prism edge shared by four faces; the STL pinched at both
     # (goh checks/cad_mesh.py). Grown by a fraction of GRID that is no simple ratio of it, the walls sit between
     # grid lines and touching contours merge.
-    sil = m3.CrossSection(polys, m3.FillRule.EvenOdd).offset(SIL_GROW, m3.JoinType.Round)
+    # find_contours walks outlines one way and holes the other; manifold3d fills what is wound counter-clockwise
+    x, y = np.array(max(polys, key=len)).T
+    if np.dot(x, np.roll(y, -1)) < np.dot(y, np.roll(x, -1)):
+        polys = [c[::-1] for c in polys]
+    sil = m3.CrossSection(polys).offset(SIL_GROW, m3.JoinType.Round)
     slab = heightfield(us, vs, -ht, 0.0)
     prism = m3.Manifold.extrude(sil, RELIEF_D + 0.2).translate((0.0, 0.0, -(RELIEF_D + 0.2)))
     # the anchor reaches 0.1 mm PAST the cap's edge (into its 0.2 mm pocket clearance), so the cap's front edge is

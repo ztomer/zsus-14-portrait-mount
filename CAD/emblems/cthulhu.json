@@ -1,5 +1,5 @@
 {
-  "_what": "Recipe for CAD/make_relief.py: the head of 'Chtulhu Statue' by ChurchOfShrike (MakerWorld 1705652, CC BY; CAD/assets/cthulhu/ATTRIBUTION.md), as an onlay relief for the snap-in chin emblem.",
+  "_what": "Recipe for CAD/make_relief.py: the head of 'Chtulhu Statue' by ChurchOfShrike (MakerWorld 1705652, CC BY; CAD/assets/cthulhu/ATTRIBUTION.md), as an onlay relief for the chin emblem.",
   "source": "CAD/assets/cthulhu/Chtulhu_Statue_by_ChurchOfShrike.stl",
   "out_dir": "CAD/build",
   "view": "+x",

@@ -7,5 +7,5 @@
   (the designer's photos and print settings are not included).
 - Changes made here: `CAD/make_relief.py` (recipe `CAD/emblems/cthulhu.json`) depth-casts the statue from the front,
   keeps only the head and its tentacle beard, and compresses it into a 1.2 mm bas-relief, which `CAD/build_emblem.py`
-  joins to the snap-in chin emblem tile (`STLs/Part_B_Emblem_Cthulhu.stl`). The designer made the statue with
+  joins to the chin emblem tile, its tail raised 0.3 mm off the chin (`STLs/Part_B_Emblem_Cthulhu.stl`). The designer made the statue with
   MakerWorld's image-to-3D tool from a photo of a Cthulhu statue.
