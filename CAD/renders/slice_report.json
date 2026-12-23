@@ -15,7 +15,7 @@
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 23661.3,
+    "total_mm": 23661.8,
     "longest_mm": 101.6,
     "spans": 1126,
     "layers": 184
@@ -24,19 +24,20 @@
   {
    "plate": 2,
    "name": "2 Part A mount + accents",
-   "hours": 1.26,
-   "grams": 32.86,
+   "hours": 1.35,
+   "grams": 33.89,
    "objects": [
     "Part_A_Mount",
     "Part_B_Emblem",
+    "Part_B_Emblem_Ring",
     "Part_B_LED"
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 12861.6,
-    "longest_mm": 109.6,
-    "spans": 280,
-    "layers": 132
+    "total_mm": 19333.6,
+    "longest_mm": 154.1,
+    "spans": 506,
+    "layers": 162
    }
   },
   {
@@ -49,9 +50,9 @@
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 27847.4,
+    "total_mm": 27619.1,
     "longest_mm": 265.1,
-    "spans": 315,
+    "spans": 313,
     "layers": 126
    }
   },
@@ -65,33 +66,69 @@
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 26490.8,
+    "total_mm": 26136.7,
     "longest_mm": 262.2,
-    "spans": 273,
+    "spans": 271,
     "layers": 126
    }
   },
   {
    "plate": 5,
-   "name": "5 Cthulhu emblem (optional, 0.08 mm, supports)",
-   "hours": 0.42,
-   "grams": 3.61,
+   "name": "5 Cthulhu emblem (0.08 mm)",
+   "hours": 0.56,
+   "grams": 3.05,
    "objects": [
     "Part_B_Emblem_Cthulhu"
    ],
    "warnings": [],
    "air_travel": {
-    "total_mm": 17.8,
-    "longest_mm": 11.5,
-    "spans": 5,
-    "layers": 152
+    "total_mm": 109.9,
+    "longest_mm": 7.4,
+    "spans": 179,
+    "layers": 185
+   }
+  },
+  {
+   "plate": 6,
+   "name": "6 Apple, pear, eye and bee, K emblems (0.08 mm)",
+   "hours": 1.54,
+   "grams": 11.46,
+   "objects": [
+    "Part_B_Emblem_Apple",
+    "Part_B_Emblem_Pear",
+    "Part_B_Emblem_EyeBee",
+    "Part_B_Emblem_K"
+   ],
+   "warnings": [],
+   "air_travel": {
+    "total_mm": 14238.7,
+    "longest_mm": 32.6,
+    "spans": 738,
+    "layers": 182
+   }
+  },
+  {
+   "plate": 7,
+   "name": "7 Newton emblem (0.08 mm), CC BY-NC: not for sale",
+   "hours": 0.92,
+   "grams": 4.64,
+   "objects": [
+    "Part_B_Emblem_Newton"
+   ],
+   "warnings": [],
+   "air_travel": {
+    "total_mm": 4038.5,
+    "longest_mm": 13.9,
+    "spans": 864,
+    "layers": 187
    }
   }
  ],
  "support_features": {
   "3": 89,
   "4": 89,
-  "5": 134
+  "5": 168,
+  "7": 205
  },
  "support_regions": {
   "Part_B_Lower": {
@@ -106,12 +143,29 @@
     28
    ],
    "farthest_mm": 11.0
+  },
+  "Part_B_Emblem_Cthulhu": {
+   "moves_under": [
+    157
+   ],
+   "farthest_mm": 2.9
+  },
+  "Part_B_Emblem_Newton": {
+   "moves_under": [
+    626,
+    716,
+    114,
+    96,
+    116,
+    93
+   ],
+   "farthest_mm": 4.3
   }
  },
  "printer_settings_id": "Bambu Lab P1S 0.4 nozzle",
  "nozzle_diameter": "0.4",
  "curr_bed_type": "Textured PEI Plate",
- "enable_support": "0",
+ "enable_support": "1",
  "additional_cooling_fan_speed": "10",
  "filament_colour": "#D3CFC6",
  "reduce_crossing_wall": "1"
