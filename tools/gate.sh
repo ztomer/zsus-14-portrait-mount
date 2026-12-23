@@ -38,8 +38,7 @@ case "${1:-}" in
     # (GOH_CAD_LAYOUT in .gatesrc).
     "$GOH/gates/cad_gate.sh" .
     #   "$GOH/gates/swift_gate.sh" .
-    # Layer 3 (genuinely local checks): create ./tools/repo_gates.sh and
-    # uncomment:
-    #   ./tools/repo_gates.sh
+    # Layer 3: this repo's own checks (fit, emblem lock, faces, prints).
+    ./tools/repo_gates.sh
     ;;
 esac

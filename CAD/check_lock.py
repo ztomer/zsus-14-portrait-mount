@@ -84,6 +84,9 @@ def the_turn(t, c):
     gate(vol(t, turned(c, th + 20)) < 0.002, "20 deg past tight", planted=True)
     w = wall(c)
     gate(w > th + DONE_UP + 15, f"the lever meets the bay's wall {w - th - DONE_UP:.0f} deg past done up")
+    ends = bisect(lambda a: vol(t.translate((0, 0, -0.2)), turned(c, a)) < EPS, th + 30, 200)
+    gate(ends - w >= 20, f"turned that far the hooks still hold: they let go {ends - w:.0f} deg later")
+    gate(ends - wall(ring(with_lever=False)) >= 20, "a ring with no lever to meet the wall", planted=True)
     gate(vol(t, turned(c, -8)) > 0.05, "turned the wrong way it stops at the hooks")
     return th
 
