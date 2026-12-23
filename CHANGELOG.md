@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## v21.8.0 (2026-12-22)
 
 - **The chin emblem is locked by a ring, not by snap arms** (`CAD/emblem_lock.py`). The arms' barbs caught 0.35 mm of
   plate, and the owner found the latch flimsy. The new back is a post with two hooks; a printed ring dropped over it from behind
   and turned a quarter by hand wedges it onto its 45-degree seat, with no screws. Ribs on the post turn the ring into
   place, it goes on one way only, and an emblem put in turned round cannot be locked. The ring and the Cthulhu are test-printed.
+  How to print, mount and remove an emblem is in the README ("Fitting the emblem with the locking ring") and in step 4
+  of the PDF guide, each with a picture of the four steps.
   The bezel is unchanged: `Part_B_Lower.stl` is byte for byte the one that was printed.
 - **Six emblems in the main print file:** the Cthulhu (plate 5), an apple, a pear, an eye over a bee and a K (plate 6)
   and Newton between two ribbons (plate 7). Newton's head is made from Harald Wraunek's scan for NHM Vienna, CC BY-NC:
@@ -19,6 +21,9 @@
   (strokes, handedness, overhangs) and `CAD/check_prints.py`, each shown to refuse a part broken on purpose.
 - What leaves an emblem's frame now hangs 0.3 mm clear of the chin's face. The Cthulhu's tail used to touch the chin
   before the emblem reached its seat.
+- **The print checks still open in the roadmap are closed on the owner's word:** plates 6 and 7, the seam test, the gap
+  round the image and the USB-C opening count as good until a print says otherwise. The checks on the model and on the
+  G-code pass for all of them; the USB-C opening has not been tried with a cable.
 - `CAD/make_relief.py` works with manifold3d 4.0, which dropped the fill rule it used. The PDF guide lists the two M3
   bolts and nuts among the supplies; it still said "no screws".
 - **The Upper's top bay leaves USB-C 2 open:** the owner's print showed the bay's end wall over half of the second

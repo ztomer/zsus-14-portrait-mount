@@ -78,8 +78,8 @@ gauge piece must slide onto the monitor's thick edge with light friction. For th
 notched pieces (1, 2, 3 notches = 7.0, 7.4, 7.8 mm slot) that slides on without rocking sets the panel thickness:
 1 notch keeps `MON_THIN = 6.5`; 2 or 3 means raise `MON_THIN` in `CAD/monitor_spec.py` by 0.4 or 0.8 mm and rebuild
 before printing plates 3 and 4. Thick edge off: adjust `MON_THICK` (same file) / `FIT_X` the same way. The two seam
-test pieces must snap together along the seam with a click and hold when pulled apart; pressing the finger tab toward
-the screen side releases them.
+test pieces are pulled shut by an M3 bolt and nut: push them together, drop the nut into the Upper piece's pocket, lay
+the bolt in the channel and turn it with a 2.5 mm L key; pulled apart, they must not move (step 3 of the guide).
 
 ## Rebuild everything
 ```bash
