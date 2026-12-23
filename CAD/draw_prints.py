@@ -3,7 +3,7 @@ Pictures of what the emblem plates print, drawn from their G-code, so that the b
 
 Run (a venv with shapely, matplotlib and pillow):
       python3 CAD/check_prints.py --keep DIR         the plates' G-code
-      python3 CAD/draw_prints.py DIR OUT_DIR         plate_5.png, plate_6.png, plate_7.png, overview.png
+      python3 CAD/draw_prints.py DIR OUT_DIR         plate_5.png, plate_6.png, plate_7.png, emblems_overview.png
 """
 
 import json
@@ -103,7 +103,7 @@ def main(argv):
         ax.set_title(name, fontsize=17)
     fig.suptitle("The six emblems as they print (grey: tear-off brim, green: support)", fontsize=18)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(dst, "overview.png"), dpi=80)
+    fig.savefig(os.path.join(dst, "emblems_overview.png"), dpi=80)
     return 0
 
 

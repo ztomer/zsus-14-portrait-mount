@@ -369,26 +369,42 @@ for side, x in (("front-view left", bx1 - 8.0), ("front-view right", bx0 + 8.0))
     if not ok:
         fails.append(f"front seam {side}")
 
-# snap-in emblem (CAD/build_emblem.py, window from CAD/chin_spec.py): seated it touches nothing, its face is
-# flush, pushed back 0.15 mm it lands on the seat, pushed forward 0.25 mm its barbs catch the plate.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# the chin emblem and its ring (CAD/emblem_lock.py, window from CAD/chin_spec.py) in the assembled bezel: locked, they
+# touch neither half nor the monitor, and the emblem moves neither in nor out. CAD/check_lock.py judges the turn.
 from chin_spec import EMBLEM_CX, EMBLEM_PLACE, LED_SLIT  # noqa: E402
+from emblem_lock import ring, tile_back  # noqa: E402
+from emblem_probe import seat_tile, tight, to_lower, turned  # noqa: E402
 
-# seated as printed: chin_spec.EMBLEM_PLACE, a rigid motion (a mirror would model a part nobody can print)
 place = np.array(EMBLEM_PLACE, float)
 assert np.linalg.det(place[:, :3]) > 0.999, "EMBLEM_PLACE must move the printed tile, not mirror it"
-em = load("Part_B_Emblem").transform(place)
-eb = em.bounding_box()
-report("Emblem vs Lower (seated)", (em ^ lo).volume())
-report(f"Emblem vs monitor ({ZSUS_SPEC_THICK} mm hump)", (em ^ monitor(ZSUS_SPEC_THICK)).volume())
-for dz, what in ((0.15, "pushed back 0.15 mm lands on the seat"), (-0.25, "pulled forward 0.25 mm: barbs catch")):
-    hit = (em.translate((0, 0, dz)) ^ lo).volume()
+blank = tile_back(hole=-0.12)  # without the centring ribs: they are made to be crushed
+blank = blank.translate((0, 0, seat_tile(blank)))
+em, lock = to_lower(blank), to_lower(turned(ring(), tight(blank, ring()) - 0.05))
+off = (to_lower(tile_back()) - load("Part_B_Emblem").transform(place)).volume()
+report("Emblem as generated vs STLs/Part_B_Emblem.stl seated by EMBLEM_PLACE (outside it)", off)
+for what, part in (("Emblem", em), ("Locked ring", lock)):
+    for other, solid in (
+        ("Lower", lo),
+        ("Upper", up),
+        (f"monitor ({ZSUS_SPEC_THICK} mm hump)", monitor(ZSUS_SPEC_THICK)),
+    ):
+        report(f"{what} vs {other}", (part ^ solid).volume())
+for dz, what, stop in (
+    (0.15, "pushed back 0.15 mm lands on the seat", lo),
+    (-0.15, "pulled forward: the ring holds", lock),
+):
+    hit = (em.translate((0, 0, dz)) ^ stop).volume()
     ok = hit > 0.05
     print(f"{'OK  ' if ok else 'FAIL'} emblem {what} (overlap {hit:.3f} mm3)")
     if not ok:
         fails.append(f"emblem {what}")
-ok = abs(eb[2]) <= 0.1
-print(f"{'OK  ' if ok else 'FAIL'} emblem face flush with the chin: front at z = {eb[2]:+.2f} mm")
+hit = (em.translate((0, 0, -0.15)) ^ to_lower(ring())).volume()
+print(f"{'OK  ' if hit < 0.01 else 'FAIL'} planted: with the lever still to the left nothing holds it ({hit:.3f} mm3)")
+if hit >= 0.01:
+    fails.append("the hold is not the ring's")
+front = em.bounding_box()[2]
+ok = abs(front) <= 0.1
+print(f"{'OK  ' if ok else 'FAIL'} emblem face flush with the chin: front at z = {front:+.2f} mm")
 if not ok:
     fails.append("emblem face flush")
 # placement, measured on the bezel: the emblem window and the slit light sit on the visible chin's centre line,

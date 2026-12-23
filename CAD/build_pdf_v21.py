@@ -38,6 +38,7 @@ def stl_size(name):
 with open(os.path.join(RENDERS, "slice_report.json")) as fh:
     rep = json.load(fh)
 plates = {p["plate"]: p for p in rep["plates"]}
+SLOW = "0.08 mm, 3 walls, 100%, slow"
 ROWS = [
     (
         1,
@@ -54,7 +55,8 @@ ROWS = [
     (1, "Part_B_SeamTest_Upper", "0.20 mm, 3 walls, 15% gyroid", "Seam test: the Upper's nut-pocket corner"),
     (1, "Part_B_SeamTest_Lower", "0.20 mm, 3 walls, 15% gyroid", "Seam test: the Lower's bolt-head corner"),
     (2, "Part_A_Mount", "0.16 mm, 5 walls, 40% gyroid", "VHB glue-on ball socket"),
-    (2, "Part_B_Emblem", "0.16 mm, 3 walls, 100%", "Lower-left snap-in chin emblem (removable)"),
+    (2, "Part_B_Emblem", "0.16 mm, 3 walls, 100%", "Lower-left chin emblem, blank face; size with its tear-off brim"),
+    (2, "Part_B_Emblem_Ring", "0.20 mm, 4 walls", "Ring that locks any emblem from behind"),
     (
         2,
         "Part_B_LED",
@@ -73,6 +75,9 @@ ROWS = [
         "0.20 mm, 3 walls, 15% gyroid, no brim",
         "Upper bezel, USB-C bay, M3 nut pockets",
     ),
+    (5, "Part_B_Emblem_Cthulhu", SLOW, "Emblem: tree support under the tail (CC BY)"),
+    (6, "Part_B_Emblem_Apple", SLOW, "Emblem; plate 6 also holds the pear, the eye and bee, and the K"),
+    (7, "Part_B_Emblem_Newton", SLOW, "Emblem: tree supports under the ribbons (CC BY-NC, not for sale)"),
 ]
 rows = "".join(
     f"<tr><td>{p}</td><td><b>{n}</b></td><td>{stl_size(n)}</td><td>{s}</td><td>{r}</td></tr>" for p, n, s, r in ROWS
@@ -86,7 +91,7 @@ total_g = sum(p["grams"] for p in rep["plates"])
 
 HTML = f"""
 <h1>ZSUS 14" Portrait Mount &amp; "Snow White" Bezel</h1>
-<p class="sub">v21 screwless assembly guide | Bambu Lab P1S, 0.4 mm nozzle, Generic PLA, Textured PEI plate |
+<p class="sub">v21 assembly guide | Bambu Lab P1S, 0.4 mm nozzle, Generic PLA, Textured PEI plate |
 project file <b>ZSUS_v21_Complete_P1S_PLA.3mf</b> ({len(rep["plates"])} plates, sliced clean in Bambu Studio
 {rep["bambu_studio"]})</p>
 
@@ -95,7 +100,8 @@ project file <b>ZSUS_v21_Complete_P1S_PLA.3mf</b> ({len(rep["plates"])} plates, 
 <table class="narrow"><tr><th>Plate</th><th>Contents</th><th>Time</th><th>PLA</th></tr>{plate_rows}
 <tr><td></td><td><b>Total</b></td><td><b>{total_h:.1f} h</b></td><td><b>{total_g:.0f} g</b></td></tr></table>
 
-<div class="box"><b>Supplies (no screws, no tools):</b> 3M VHB 5952 (1.1 mm, cut to 82 x 97 mm, R6.5 corners);
+<div class="box"><b>Supplies:</b> two M3 socket-head bolts (10 to 16 mm), two M3 nuts and a 2.5 mm L key;
+3M VHB 5952 (1.1 mm, cut to 82 x 97 mm, R6.5 corners);
 70%+ isopropyl alcohol and a lint-free cloth; Polbecky PO-CA-001 arm (17.0 mm ball, M22 x 2.0 winged collar).</div>
 
 <h2>2. Print plate 1 first and test both fits</h2>
@@ -133,10 +139,16 @@ VHB inside the 0.40 mm scribe ring. Butt the mount against the 3 mm step bevel (
 
 <h2>4. Part B: the bezel (two M3 bolts and nuts)</h2>
 <p><b>Step 4, chin accents.</b> Lay Part_B_Lower face-down. Press Part_B_LED into the slit window lower-right from
-the back until its 0.8 mm flange sits flat; it finishes flush with the chin face. Push Part_B_Emblem into the 18 mm
-window lower-left from the front, face out, until both barbs click behind the plate. To change the emblem later,
-reach into the control bay from behind and press the tile's back bridge forward: it pops out the front.</p>
-<img src="emblem_v21.png" width="300"/>
+the back until its 0.8 mm flange sits flat; it finishes flush with the chin face.</p>
+<p><b>The emblem and its ring.</b> The blank emblem and the ring are on plate 2, the Cthulhu on plate 5, apple,
+pear, eye and bee and K on plate 6, Newton on plate 7; print the one you want. <b>Tear the brim off</b> round the
+foot of its post and trim the edge flush, or the ring will not go on. On the Cthulhu and Newton, <b>pull the support
+out</b> from under the tail or the ribbons. Push the emblem into the window lower-left from the front, the right way
+up: from behind, the arrow on its post points left. Hold the ring loosely, lever to the left, drop it over the post
+(it goes on only one way) and turn the lever down until it is firm; the lock symbol then stands upright. To change
+the emblem later, turn the lever back to the left, lift the ring off and push the emblem out from behind.</p>
+<img src="steps.png" width="380"/>
+<img src="emblem_v21.png" width="440"/>
 <p><b>Step 5, monitor into the Lower.</b> Hold the monitor in portrait (bezel on the left, glass toward the bezel
 face) and
 slide it down (-Y) into the open top of Part_B_Lower: the thick hump runs in the left channel and the thin panel in
@@ -164,7 +176,9 @@ Snow White products were never white.</li>
 opening and the pocket. Strings that remain are usually wet filament: dry the PLA (about 55 C for 8 h) before
 printing the bezel, and pull any hairs out of the channels before sliding the monitor in.</li>
 <li><b>Supports.</b> Both bezel halves (under the thick-side back boss; the Upper also in the left lap corner) and
-the Cthulhu tile take supports; snap them off before assembly.</li>
+the Cthulhu and Newton emblems take supports, on by default in the project; snap them off before assembly.</li>
+<li><b>Newton is not for sale.</b> His head is made from a scan by Harald Wraunek for NHM Vienna, CC BY-NC: keep that
+credit, and do not sell the emblem or a file that holds it (plate 7 of the project).</li>
 </ul>
 """
 
@@ -186,7 +200,9 @@ li { margin: 1pt 0; }
 """
 
 if __name__ == "__main__":
-    story = pymupdf.Story(html=HTML, user_css=CSS, archive=pymupdf.Archive(RENDERS))
+    archive = pymupdf.Archive(RENDERS)
+    archive.add(os.path.join(ROOT, "docs", "images", "emblem_ring_steps.png"), "steps.png")
+    story = pymupdf.Story(html=HTML, user_css=CSS, archive=archive)
     page = pymupdf.paper_rect("letter")
     where = pymupdf.Rect(page.x0 + 40, page.y0 + 40, page.x1 - 40, page.y1 - 40)  # 40 pt margins
     writer = pymupdf.DocumentWriter(OUT)

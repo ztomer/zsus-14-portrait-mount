@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **The chin emblem is locked by a ring, not by snap arms** (`CAD/emblem_lock.py`). The arms' barbs caught 0.35 mm of
+  plate, and the owner found the latch flimsy. The new back is a post with two hooks; a printed ring dropped over it from behind
+  and turned a quarter by hand wedges it onto its 45-degree seat, with no screws. Ribs on the post turn the ring into
+  place, it goes on one way only, and an emblem put in turned round cannot be locked. The ring and the Cthulhu are test-printed.
+  The bezel is unchanged: `Part_B_Lower.stl` is byte for byte the one that was printed.
+- **Six emblems in the main print file:** the Cthulhu (plate 5), an apple, a pear, an eye over a bee and a K (plate 6)
+  and Newton between two ribbons (plate 7). Newton's head is made from Harald Wraunek's scan for NHM Vienna, CC BY-NC:
+  **not for sale**, and neither is a file that holds it (`CAD/assets/newton/ATTRIBUTION.md`).
+- **Emblems stay on the plate.** Two test prints came off it: a push of 8.5 g was enough. Every emblem now stands on a
+  thin brim that is part of the model and tears off; the weakest takes 87 g. `CAD/check_prints.py` reads that from the
+  G-code of each build and refuses less than 75 g.
+- **Supports are on by default** in the project, and only stand where a part asks for them. The emblems print slowly at
+  0.08 mm; the bezel plates slice at the same speeds as before.
+- **New checks:** `CAD/check_lock.py` (the ring's turn, over 0.1 mm of printing error either way), `CAD/check_faces.py`
+  (strokes, handedness, overhangs) and `CAD/check_prints.py`, each shown to refuse a part broken on purpose.
+- What leaves an emblem's frame now hangs 0.3 mm clear of the chin's face. The Cthulhu's tail used to touch the chin
+  before the emblem reached its seat.
+- `CAD/make_relief.py` works with manifold3d 4.0, which dropped the fill rule it used. The PDF guide lists the two M3
+  bolts and nuts among the supplies; it still said "no screws".
 - **The Upper's top bay leaves USB-C 2 open:** the owner's print showed the bay's end wall over half of the second
   USB-C socket (53.0..61.4 mm), seen about 23 degrees off straight-on from the open end, so a plug had to be angled in.
   The bay now runs from 14 to 73 mm, where the hump ends, so that socket is seen whole from about 34 degrees and the

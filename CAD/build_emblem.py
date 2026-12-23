@@ -8,12 +8,14 @@ face up on its post with a tear-off brim that is part of the mesh (CAD/emblem_br
 
   python3 CAD/build_emblem.py                 the ring, the blank tile and the six emblems -> STLs/Part_B_Emblem*.stl
   python3 CAD/build_emblem.py Apple Ring      only these
+  python3 CAD/build_emblem.py --seated        every emblem and the locked ring as they sit in the Lower, no brim ->
+                                              CAD/build/seated_*.stl, for the figures and pictures
   python3 CAD/build_emblem.py --relief R.stl  your own relief, already in the tile frame, on the same back ->
                                               Part_B_Emblem_<R>.stl next to R (CAD/build_emblem_art.sh makes one)
 
 Faces: the Cthulhu is depth-cast from a statue (CAD/make_relief.py), the head of the Newton from a scan
-(CAD/emblem_head.py), the rest is our own drawing (CAD/emblems/*.json, CAD/emblem_face.py). CAD/check_emblem.py gates
-the mechanism and the faces, CAD/check_prints.py what the slicer makes of them.
+(CAD/emblem_head.py), the rest is our own drawing (CAD/emblems/*.json, CAD/emblem_face.py). CAD/check_lock.py gates
+the mechanism, CAD/check_faces.py the faces, CAD/check_prints.py what the slicer makes of them.
 """
 
 import os
@@ -29,7 +31,7 @@ from chin_spec import CHIN_PLATE, EMBLEM_WIN, TILE_DEPTH
 from emblem_brim import brim
 from emblem_face import LIFT, RELIEF_CAP, RELIEF_D, RIM, ROOT, load_solid, put, recipe, relief, tail_raised
 from emblem_lock import CAP, box, flat, ring, tile_back
-from emblem_probe import LOWER, seat_tile, vol
+from emblem_probe import LOWER, seat_tile, tight, to_lower, turned, vol
 from stl_io import write_stl
 
 CTHULHU = os.path.join(ROOT, "CAD", "emblems", "cthulhu.json")
@@ -130,7 +132,19 @@ def write(name, solid, out, credit=""):
     print(f"wrote {os.path.relpath(out, ROOT)}  {size} mm, {solid.volume() / 1000:.2f} cm3")
 
 
+def seated():
+    """For the figures (CAD/render_sections.py) and the pictures (CAD/render_views.py): in the Lower's own frame."""
+    bare = tile_back(hole=-0.12)
+    s = seat_tile(bare)
+    parts = {name or "Blank": tile(name).translate((0, 0, s)) for name in ("", *EMBLEMS)}
+    parts["Ring"] = turned(ring(), tight(bare.translate((0, 0, s)), ring()) - 0.05)
+    for what, m in parts.items():
+        write(what, to_lower(m), os.path.join(ROOT, "CAD", "build", f"seated_{what}.stl"), ", seated")
+
+
 def main(argv):
+    if argv == ["--seated"]:
+        return seated()
     fails = []
     if "--relief" in argv:
         src = argv[argv.index("--relief") + 1]

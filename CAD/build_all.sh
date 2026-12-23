@@ -8,7 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PY=(uv run --quiet --no-project --python 3.14 --with manifold3d --with trimesh --with numpy --with scipy
-    --with rtree --with shapely --with networkx --with matplotlib --with pymupdf --with embreex --with pillow --with scikit-image python -I)
+    --with rtree --with shapely --with networkx --with matplotlib --with pymupdf --with embreex --with pillow --with lxml
+    --with mapbox_earcut --with scikit-image python -I)
 BLENDER=${BLENDER:-blender}
 GOH=${GOH_DIR:-$HOME/Projects/gates_of_heck}  # the CAD layer: mesh, strain and slicer checks
 export GOH_DIR="$GOH"
@@ -25,12 +26,14 @@ grep -q '^GATE all Part B meshes' "$log" || { echo "x Part B gate did not pass";
 echo "-> Emblem relief handedness: CAD/make_relief.py --self-test"
 "${PY[@]}" CAD/make_relief.py --self-test
 
-echo "-> Chin emblem (snap-in tile): CAD/build_emblem.py"
-"${PY[@]}" CAD/build_emblem.py
-
-echo "-> Cthulhu emblem (CC BY, CAD/assets/cthulhu/ATTRIBUTION.md): relief + tile"
+echo "-> Chin emblems and their locking ring: CAD/build_emblem.py (Cthulhu CC BY, Newton's head CC BY-NC: CAD/assets/*/ATTRIBUTION.md)"
 "${PY[@]}" CAD/make_relief.py CAD/emblems/cthulhu.json
-"${PY[@]}" CAD/build_emblem.py --relief CAD/build/cthulhu_relief.stl --out STLs/Part_B_Emblem_Cthulhu.stl
+"${PY[@]}" CAD/build_emblem.py
+"${PY[@]}" CAD/build_emblem.py --seated  # where they sit in the Lower, for the figures and pictures
+
+echo "-> The lock and the emblems' faces: CAD/check_lock.py, CAD/check_faces.py"
+"${PY[@]}" CAD/check_lock.py
+"${PY[@]}" CAD/check_faces.py
 
 echo "-> Part B assembly fit: CAD/check_part_b_fit.py"
 "${PY[@]}" CAD/check_part_b_fit.py
@@ -40,6 +43,12 @@ echo "-> Every STL as a slicer reads it: gates_of_heck checks/cad_mesh.py"
 
 echo "-> Bambu project + slice check: CAD/build_3mf_v21.py"
 "${PY[@]}" CAD/build_3mf_v21.py
+
+echo "-> What the slicer made of the emblems: CAD/check_prints.py, CAD/draw_prints.py"
+gcode=$(mktemp -d)
+"${PY[@]}" CAD/check_prints.py --keep "$gcode"
+"${PY[@]}" CAD/draw_prints.py "$gcode" docs/images
+rm -rf "$gcode"
 
 echo "-> Guide figures + PDF"
 "${PY[@]}" CAD/render_sections.py

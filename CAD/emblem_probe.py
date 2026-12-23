@@ -73,14 +73,17 @@ def foot_area(c, ep=0.0, d=0.02):
     return vol(c.translate((0, 0, -d)), PLATE.translate((0, 0, ep))) / d
 
 
-def drop(t, c, deg, top=8.0, dz=0.1, tol=2e-3):
-    """The ring held at an angle and pressed straight on: what is left to go when it lands (0: it is home)."""
-    z, r = top, c.rotate((0, 0, deg))
+def drop(t, c, deg, let=0.0, top=8.0, dz=0.1, tol=2e-3):
+    """The ring pressed straight on at an angle: what is left to go when it lands (0: it is home). `let` is how far it
+    may slide round in each 0.1 mm of travel when it meets a slope: 0 is a stiff hand, 1 degree a loose one."""
+    z = top
     while z > 1e-6:
         z2 = max(0.0, z - dz)
-        if vol(t, r.translate((0, 0, z2))) > tol:
+        ways = [0.0, *(s * d for d in np.arange(0.25, let + 1e-6, 0.25) for s in (1, -1))]
+        turn = next((d for d in ways if vol(t, turned(c, deg + d, z2)) <= tol), None)
+        if turn is None:
             return z
-        z = z2
+        deg, z = deg + turn, z2
     return 0.0
 
 

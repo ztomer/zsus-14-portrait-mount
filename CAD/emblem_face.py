@@ -195,15 +195,14 @@ def raised(q, lift):
     return q - (box(-60, 60, -60, 60, -lift, 5) - box(-HOLD, HOLD, -HOLD, HOLD, -9, 9))
 
 
-def relief(rec, lift=LIFT, head=None, behind=True):
-    """The recipe's solid. `head` replaces its "solid" part; behind=False lets the head up through the ribbons (both
-    for the gates' planted cases)."""
+def relief(rec, lift=LIFT):
+    """The recipe's solid."""
     m = box(-ART, ART, -ART, ART, *WEB)
     ribbons = [p for p in rec["parts"] if p.get("onlay")]
     for p in rec["parts"]:
         if "solid" in p:  # a relief made elsewhere (CAD/emblem_head.py), already in this frame
-            q = (head or load_solid(p["solid"])) ^ box(-60, 60, -60, 60, -5, WEB[1])
-            if ribbons and behind:
+            q = load_solid(p["solid"]) ^ box(-60, 60, -60, 60, -5, WEB[1])
+            if ribbons:
                 q = q - column(shapely.union_all([outline(x) for x in ribbons]).buffer(-0.3), 9, -5)
             m += raised(q, lift)
             continue

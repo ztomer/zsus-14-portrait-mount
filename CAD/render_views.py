@@ -20,11 +20,11 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "docs", "images")
 sys.path.insert(0, HERE)
 from bezel_spec import BEZEL_CX, FY0, FY1  # noqa: E402
-from chin_spec import CHIN_CY, EMBLEM_CX, EMBLEM_PLACE, LED_CX  # noqa: E402
+from chin_spec import CHIN_CY, EMBLEM_CX, LED_CX  # noqa: E402
 from monitor_spec import IMAGE, MON_H, MON_W  # noqa: E402
 
 PLATINUM = (0.827, 0.812, 0.776, 1)
-EMBLEM = os.environ.get("EMBLEM", "Part_B_Emblem_Cthulhu")
+EMBLEM = os.environ.get("EMBLEM", "Cthulhu")
 BACKDROPS = (("light", (0.93, 0.93, 0.93)), ("dark", (0.08, 0.08, 0.09)))
 
 
@@ -49,8 +49,13 @@ def reset(shadows=True):
     return sc, cam
 
 
-def stl(name, colour, matrix=None):
-    bpy.ops.wm.stl_import(filepath=os.path.join(ROOT, "STLs", name + ".stl"))
+def seated(name, colour):
+    """An emblem or the locked ring where it sits in the Lower, without its brim (CAD/build_emblem.py --seated)."""
+    return stl(f"seated_{name}", colour, where=("CAD", "build"))
+
+
+def stl(name, colour, matrix=None, where=("STLs",)):
+    bpy.ops.wm.stl_import(filepath=os.path.join(ROOT, *where, name + ".stl"))
     o = bpy.context.selected_objects[0]
     o.color = colour
     if matrix is not None:
@@ -96,7 +101,8 @@ def render(sc, cam, views):
 sc, cam = reset(shadows=False)
 stl("Part_B_Lower", PLATINUM)
 stl("Part_B_Upper", PLATINUM)
-stl(EMBLEM, PLATINUM, Matrix([*EMBLEM_PLACE, [0, 0, 0, 1]]))
+seated(EMBLEM, PLATINUM)
+seated("Ring", PLATINUM)
 # the slit plug, pressed in from the back: a 180-deg turn about x puts its flange behind the 3 mm plate
 stl(
     "Part_B_LED",
@@ -124,8 +130,8 @@ sc, cam = reset()
 stl("Part_A_Mount", PLATINUM)
 render(sc, cam, {"socket": {"loc": (230, -90, 210), "lens": 70, "at": (28, 50, 12), "up": (0, 0, 1)}})
 
-# ---------------------------------------------------------------- the emblem tile as printed (face up)
+# ---------------------------------------------------------------- the emblem tile as printed (face up, on its brim)
 sc, cam = reset()
-stl(EMBLEM, PLATINUM)
+stl("Part_B_Emblem_" + EMBLEM, PLATINUM)
 render(sc, cam, {"tile": {"loc": (40, 55, 75), "lens": 60, "at": (0, 0, 6), "up": (0, 0, 1)}})
 print("rendered", sorted(os.listdir(OUT)))

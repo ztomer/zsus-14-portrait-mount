@@ -14,7 +14,8 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "CAD", "renders")
-INK, BALL, MON, UP, LO = "#222222", "#c0392b", "#2e86c1", "#c0392b", "#2e86c1"
+INK, BALL, MON, UP, LO, RING = "#222222", "#c0392b", "#2e86c1", "#c0392b", "#2e86c1", "#d9822b"
+HOOK_DEG = 138  # where the locked ring meets the emblem's two hooks, about the window's middle (print frame)
 
 
 def stl(name):
@@ -188,32 +189,59 @@ def joint():
 
 
 def emblem():
-    """Snap-in emblem seated in the chin window: section through the arms at the window centre."""
+    """The emblem locked in the chin window: section across the hooks and the ring's wedge."""
     import sys
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from chin_spec import EMBLEM_CX, EMBLEM_CY, EMBLEM_PLACE, TILE_DEPTH
+    from chin_spec import EMBLEM_CX, EMBLEM_CY
 
-    lo, em = stl("Part_B_Lower"), stl("Part_B_Emblem")
-    xf = np.vstack([np.array(EMBLEM_PLACE, float), [0, 0, 0, 1]])
-    assert np.linalg.det(xf[:3, :3]) > 0.999, "a printed part is moved, never mirrored"
-    em.apply_transform(xf)  # printed face-up -> seated (as CAD/check_part_b_fit.py places it)
-    fig, ax = plt.subplots(figsize=(4.6, 3.4), dpi=150)
-    for m, col, lab in ((lo, LO, "Part_B_Lower (chin plate)"), (em, UP, "Part_B_Emblem")):
-        draw_section(ax, m, [0, EMBLEM_CY, 0], [0, 1, 0], 0, 2, color=col, label=lab, xf=lambda a: -a)
-    ax.set_xlim(EMBLEM_CX - 13, EMBLEM_CX + 13)
-    ax.set_ylim(13, -2)  # the face at the top
-    ax.set_aspect("equal")
-    ax.grid(True, lw=0.3)
-    ax.annotate("face, flush", xy=(EMBLEM_CX, 0), xytext=(EMBLEM_CX - 4, -1.2), fontsize=7)
-    ax.annotate("barb catches\nbehind the plate", xy=(EMBLEM_CX + 8.4, 3.3), xytext=(EMBLEM_CX + 9.5, 7.5),
-                fontsize=7, arrowprops={"arrowstyle": "->", "lw": 0.7})  # fmt: skip
-    ax.annotate("press the bridge\nforward to remove", xy=(EMBLEM_CX - 3, TILE_DEPTH), xytext=(EMBLEM_CX - 12.5, 12.4),
-                fontsize=7, arrowprops={"arrowstyle": "->", "lw": 0.7})  # fmt: skip
-    ax.set_title(f"chin emblem, section at Y = {EMBLEM_CY} (seated)", fontsize=8)
-    ax.set_xlabel("X, front view (mm)")
-    ax.set_ylabel("Z from the face (mm)")
-    ax.legend(loc="lower right", fontsize=6)
+    def seated(name):  # written by CAD/build_emblem.py --seated: no brim, where it sits in the Lower
+        return trimesh.load(os.path.join(ROOT, "CAD", "build", f"seated_{name}.stl"))
+
+    centre = np.array([-EMBLEM_CX, EMBLEM_CY, 0])
+    solids = (
+        (stl("Part_B_Lower"), LO, "Part_B_Lower (chin plate)"),
+        (seated("Blank"), UP, "Part_B_Emblem"),
+        (seated("Ring"), RING, "Part_B_Emblem_Ring, turned tight"),
+    )
+    cuts = (
+        (
+            0,
+            "straight across",
+            (
+                ("sits on the\n45 deg seat", (8.6, 1.4), (-3.5, 1.6)),
+                ("the ring stands\non the plate", (9.3, 3.0), (-4.2, 8.5)),
+            ),
+        ),
+        (
+            HOOK_DEG,
+            "corner to corner, through both hooks",
+            (("the ring's wedge\npulls the hooks\nback", (6.6, 8.2), (-4.6, 8.5)),),
+        ),
+    )
+    arrow = {"arrowstyle": "->", "lw": 0.7}
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.5), dpi=150)
+    for ax, (deg, title, notes) in zip(axes, cuts, strict=True):
+        a = np.radians(deg)
+        along = np.array([np.cos(a), np.sin(a), 0])
+        for m, col, lab in solids:
+            s = m.section(plane_origin=centre, plane_normal=np.cross(along, [0, 0, 1]))
+            for e in s.entities:
+                p = s.vertices[e.points] - centre
+                ax.plot(-p @ along, p[:, 2], "-", color=col, lw=1.1)
+            ax.plot([], [], "-", color=col, label=lab)
+        for text, xy, at in notes:
+            ax.annotate(text, xy=xy, xytext=at, fontsize=7, arrowprops=dict(arrow, relpos=(1, 0.5)))
+        ax.set_xlim(-17, 17)
+        ax.set_ylim(15, -2)  # the face at the top
+        ax.set_aspect("equal")
+        ax.grid(True, lw=0.3)
+        ax.set_title(f"chin emblem locked: {title}", fontsize=8)
+        ax.set_xlabel("mm from the window's middle")
+    axes[0].set_ylabel("Z from the face (mm)")
+    fig.legend(
+        *axes[0].get_legend_handles_labels(), loc="lower center", ncols=3, fontsize=7, bbox_to_anchor=(0.5, -0.04)
+    )
     fig.savefig(os.path.join(OUT, "emblem_v21.png"), bbox_inches="tight")
     plt.close(fig)
 

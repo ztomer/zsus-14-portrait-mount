@@ -4,11 +4,12 @@ Open work only. What shipped is in git history.
 
 ## Phase 1: prove the fits on the real parts
 
-- **FIT.EMBLEM** Print the blank Part_B_Emblem and snap it into the Lower's chin window: it clicks in from the front,
-  sits flush without rattling, and pops out when the bridge is pressed forward from behind. Then print the Cthulhu tile
-  (plate 5 of `ZSUS_v21_Complete_P1S_PLA.3mf`): the tentacles print separate, the supports
-  break cleanly off the onlay's back, and the onlay sits flat on the chin face.
-  Done when: it does, or `CAD/build_emblem.py`'s barb (`BARB`, `CATCH_DEG`) or clearances are adjusted and rebuilt.
+- **FIT.EMBLEM** The ring and the Cthulhu are test-printed (the owner, 2026-12-22: "perfect"). Print plates 6 and 7 of
+  `ZSUS_v21_Complete_P1S_PLA.3mf`: the brims tear off and leave no edge that stops the ring, Newton's ribbons come off
+  their supports clean, his letters read, and each emblem locks with the plate 2 ring. Look at the first layer: the
+  project slows it with layer G-code, which has been read back from the slice but not yet seen on the printer.
+  Done when: they do, or the recipe (`CAD/emblems/`), the brim (`CAD/emblem_brim.py`) or the lock (`SEAT`, `WB` in
+  `CAD/emblem_lock.py`) is adjusted and rebuilt.
 
 - **FIT.SEAM** Print plate 1's seam test (`Part_B_SeamTest_Upper` + `_Lower`) with an M3 nut and an M3 socket-head
   bolt (10 to 16 mm): the nut stands in its pocket and does not turn, the bolt drops into its channel, a 2.5 mm L key
